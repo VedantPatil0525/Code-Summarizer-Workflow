@@ -1,0 +1,496 @@
+{
+  "name": "Code Summarizer",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Steps\n\n1. Read the code related mail. --> Trigger\n2. Summarize the code using LLM\n3. Generate the comments to the code\n4. Step 2 and 3 to be done in parallel\n5. Merge the outputs of step 2 and 3\n6. Format the message properly.\n7. Send the output to me as mail.\n",
+        "height": 240,
+        "width": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1120,
+        -512
+      ],
+      "typeVersion": 1,
+      "id": "3d8fcbe8-62aa-437f-b148-05dfd55672d4",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "sender": "vedpatil1432@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -880,
+        -224
+      ],
+      "id": "e685fd29-f4ed-4752-a84a-52e0c9324e54",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TOpGwVWOL37PM5qd",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.3-70b-versatile",
+          "mode": "list",
+          "cachedResultName": "llama-3.3-70b-versatile"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -672,
+        -224
+      ],
+      "id": "cb5f4b2c-fb53-4b9f-87e3-b20c5b4c7155",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Tr2JuMV9IAmvscOc",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Given the code below\nCode:\n{{ $json.text }}\nGenerate comments for the code so that i can understand what each line of the code does.\nNOTE: Do not modify the existing code lines at all. Just add the comments wherever required.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a helpful assistant and know how to write a code in Python. You can help me to understand the code by adding comments to it"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -672,
+        -384
+      ],
+      "id": "e29752b7-3d05-43e1-a9bb-9e9465d3f0d3",
+      "name": "Comments Addition"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.3-70b-versatile",
+          "mode": "list",
+          "cachedResultName": "llama-3.3-70b-versatile"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -672,
+        64
+      ],
+      "id": "250719e5-2890-4c66-8f44-ce1627fc225d",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "Tr2JuMV9IAmvscOc",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Given the code below:\nCode:\n{{ $json.text }}\nGenerate a summary of what this code does in very simple language. Do note that the summary contains all the important details there are in the code so that I know what code is about in a quick glance.\n",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert in Python Code. You have the ability to summarize code in simple language and have the knack to cover the important details in the summary."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -672,
+        -96
+      ],
+      "id": "4be6a0d1-627c-448d-9741-3f6e1c305a05",
+      "name": "Code Summarizer"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -320,
+        -240
+      ],
+      "id": "24ebc234-5d6d-449e-aadc-9226862d9db3",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "=text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -240
+      ],
+      "id": "91108cc7-f832-4da9-b0a1-b1d9c7ee5fd3",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "sendTo": "vedpatil1432@gmail.com",
+        "subject": "Code Summary and Comments",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        -240
+      ],
+      "id": "1c333adb-7cca-436b-8dda-ede974946abb",
+      "name": "Send a message",
+      "webhookId": "6823ce67-75e0-4bd7-9a7c-bfe387fa5c2e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TOpGwVWOL37PM5qd",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "141bceb6-f52e-4b14-8627-34482dd0ea2b",
+              "name": "Message",
+              "value": "=Code with Comments:\n\n{{ $json.text[0] }}\n\nCode Summary:\n\n{{ $json.text[1] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        64,
+        -240
+      ],
+      "id": "5b1f5aeb-7833-478c-93bd-34782bc61091",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Convert the message into html format.\nInclude proper code blocks wherever necessary. The code blocks should have syntax highlighting fot the specific language used in the code.\n\nMessage:\n\n{{ $json.Message }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You can convert any message into html format that can be sent on mail to the user."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        272,
+        -240
+      ],
+      "id": "52331cf1-9ec8-4d7e-ab53-2f83430cda3c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.3-70b-versatile",
+          "mode": "list",
+          "cachedResultName": "llama-3.3-70b-versatile"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        -64
+      ],
+      "id": "c63eed6a-5c50-4f4d-8ab2-2f31904f085f",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "Tr2JuMV9IAmvscOc",
+          "name": "OpenAi account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Gmail Trigger": [
+      {
+        "json": {
+          "id": "19caf2ebdf52e27e",
+          "threadId": "19caf2ea13280a22",
+          "labelIds": [
+            "IMPORTANT",
+            "SENT",
+            "INBOX"
+          ],
+          "sizeEstimate": 3191,
+          "headers": {
+            "mime-version": "MIME-Version: 1.0",
+            "date": "Date: Mon, 2 Mar 2026 21:03:12 +0530",
+            "message-id": "Message-ID: <CA+S197qRQLgfZNFvLws3bK86E41Dknnd4UXByh5PNYMMzA--=g@mail.gmail.com>",
+            "subject": "Subject: ",
+            "from": "From: Vedant Patil <vedpatil1432@gmail.com>",
+            "to": "To: Vedant Patil <vedpatil1432@gmail.com>",
+            "content-type": "Content-Type: multipart/alternative; boundary=\"000000000000910276064c0c4ee2\""
+          },
+          "html": "<div dir=\"ltr\">import numpy as np<br>import pandas as pd<br>from sklearn.datasets import make_classification<br>from sklearn.model_selection import train_test_split<br>from sklearn.ensemble import RandomForestClassifier<br>from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report, confusion_matrix, ConfusionMatrixDisplay<br><br>X, y = make_classification(<br>\tn_samples=1000,<br>\tn_features=10,<br>\tn_informative=6,<br>\tn_redundant=2,<br>\tn_classes=2,<br>\trandom_state=42<br>)<br><br>X_train, X_test, y_train, y_test = train_test_split(<br>\tX, y, test_size=0.2, random_state=42<br>)<br><br>model = RandomForestClassifier(<br>\tn_estimators=100,<br>\trandom_state=42<br>)<br><br>model.fit(X_train, y_train)<br><br>y_pred = model.predict(X_test)<br><br>accuracy = accuracy_score(y_test, y_pred)<br>precision = precision_score(y_test, y_pred)<br>recall = recall_score(y_test, y_pred)<br>f1 = f1_score(y_test, y_pred)<br><br>print(&quot;Accuracy&quot;, accuracy)<br>print(&quot;Precision&quot;, precision)<br>print(&quot;Recall&quot;, recall)<br>print(&quot;F1 Score&quot;, f1)<br>print(&quot;\\nClassification Report\\n&quot;)<br>print(classification_report(y_test, y_pred))<br><br>cm = confusion_matrix(y_test, y_pred)<br>disp = ConfusionMatrixDisplay(confusion_matrix=cm)<br>disp.plot()<br>plt.show()</div>\n",
+          "text": "import numpy as np\nimport pandas as pd\nfrom sklearn.datasets import make_classification\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import accuracy_score, precision_score, recall_score,\nf1_score, classification_report, confusion_matrix, ConfusionMatrixDisplay\n\nX, y = make_classification(\nn_samples=1000,\nn_features=10,\nn_informative=6,\nn_redundant=2,\nn_classes=2,\nrandom_state=42\n)\n\nX_train, X_test, y_train, y_test = train_test_split(\nX, y, test_size=0.2, random_state=42\n)\n\nmodel = RandomForestClassifier(\nn_estimators=100,\nrandom_state=42\n)\n\nmodel.fit(X_train, y_train)\n\ny_pred = model.predict(X_test)\n\naccuracy = accuracy_score(y_test, y_pred)\nprecision = precision_score(y_test, y_pred)\nrecall = recall_score(y_test, y_pred)\nf1 = f1_score(y_test, y_pred)\n\nprint(\"Accuracy\", accuracy)\nprint(\"Precision\", precision)\nprint(\"Recall\", recall)\nprint(\"F1 Score\", f1)\nprint(\"\\nClassification Report\\n\")\nprint(classification_report(y_test, y_pred))\n\ncm = confusion_matrix(y_test, y_pred)\ndisp = ConfusionMatrixDisplay(confusion_matrix=cm)\ndisp.plot()\nplt.show()\n",
+          "textAsHtml": "<p>import numpy as np<br/>import pandas as pd<br/>from sklearn.datasets import make_classification<br/>from sklearn.model_selection import train_test_split<br/>from sklearn.ensemble import RandomForestClassifier<br/>from sklearn.metrics import accuracy_score, precision_score, recall_score,<br/>f1_score, classification_report, confusion_matrix, ConfusionMatrixDisplay</p><p>X, y = make_classification(<br/>n_samples=1000,<br/>n_features=10,<br/>n_informative=6,<br/>n_redundant=2,<br/>n_classes=2,<br/>random_state=42<br/>)</p><p>X_train, X_test, y_train, y_test = train_test_split(<br/>X, y, test_size=0.2, random_state=42<br/>)</p><p>model = RandomForestClassifier(<br/>n_estimators=100,<br/>random_state=42<br/>)</p><p><a href=\"http://model.fit\">model.fit</a>(X_train, y_train)</p><p>y_pred = model.predict(X_test)</p><p>accuracy = accuracy_score(y_test, y_pred)<br/>precision = precision_score(y_test, y_pred)<br/>recall = recall_score(y_test, y_pred)<br/>f1 = f1_score(y_test, y_pred)</p><p>print(&quot;Accuracy&quot;, accuracy)<br/>print(&quot;Precision&quot;, precision)<br/>print(&quot;Recall&quot;, recall)<br/>print(&quot;F1 Score&quot;, f1)<br/>print(&quot;\\nClassification Report\\n&quot;)<br/>print(classification_report(y_test, y_pred))</p><p>cm = confusion_matrix(y_test, y_pred)<br/>disp = ConfusionMatrixDisplay(confusion_matrix=cm)<br/>disp.plot()<br/><a href=\"http://plt.show\">plt.show</a>()</p>",
+          "date": "2026-03-02T15:33:12.000Z",
+          "to": {
+            "value": [
+              {
+                "address": "vedpatil1432@gmail.com",
+                "name": "Vedant Patil"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Vedant Patil</span> &lt;<a href=\"mailto:vedpatil1432@gmail.com\" class=\"mp_address_email\">vedpatil1432@gmail.com</a>&gt;</span>",
+            "text": "\"Vedant Patil\" <vedpatil1432@gmail.com>"
+          },
+          "from": {
+            "value": [
+              {
+                "address": "vedpatil1432@gmail.com",
+                "name": "Vedant Patil"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Vedant Patil</span> &lt;<a href=\"mailto:vedpatil1432@gmail.com\" class=\"mp_address_email\">vedpatil1432@gmail.com</a>&gt;</span>",
+            "text": "\"Vedant Patil\" <vedpatil1432@gmail.com>"
+          },
+          "messageId": "<CA+S197qRQLgfZNFvLws3bK86E41Dknnd4UXByh5PNYMMzA--=g@mail.gmail.com>"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Merge": [
+      {
+        "json": {
+          "text": "```python\n# Import the numpy library and assign it the alias 'np' for convenience\nimport numpy as np\n# Import the pandas library and assign it the alias 'pd' for convenience\nimport pandas as pd\n# Import the make_classification function from sklearn.datasets to generate synthetic classification data\nfrom sklearn.datasets import make_classification\n# Import the train_test_split function from sklearn.model_selection to split data into training and testing sets\nfrom sklearn.model_selection import train_test_split\n# Import the RandomForestClassifier from sklearn.ensemble to use as a classification model\nfrom sklearn.ensemble import RandomForestClassifier\n# Import various metrics from sklearn.metrics to evaluate the model's performance\nfrom sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report, confusion_matrix, ConfusionMatrixDisplay\n\n# Generate synthetic classification data with 1000 samples, 10 features, 6 informative features, 2 redundant features, and 2 classes\nX, y = make_classification(\n    # Number of samples to generate\n    n_samples=1000,\n    # Number of features to generate\n    n_features=10,\n    # Number of informative features (i.e., features that are useful for classification)\n    n_informative=6,\n    # Number of redundant features (i.e., features that are correlated with the informative features)\n    n_redundant=2,\n    # Number of classes to generate\n    n_classes=2,\n    # Random seed to ensure reproducibility\n    random_state=42\n)\n\n# Split the generated data into training and testing sets, with 20% of the data used for testing\nX_train, X_test, y_train, y_test = train_test_split(\n    # Features to split\n    X, \n    # Target variable to split\n    y, \n    # Proportion of the data to use for testing\n    test_size=0.2, \n    # Random seed to ensure reproducibility\n    random_state=42\n)\n\n# Initialize a RandomForestClassifier model with 100 decision trees and a random seed for reproducibility\nmodel = RandomForestClassifier(\n    # Number of decision trees to combine in the ensemble model\n    n_estimators=100,\n    # Random seed to ensure reproducibility\n    random_state=42\n)\n\n# Train the model on the training data\nmodel.fit(X_train, y_train)\n\n# Use the trained model to predict the target variable for the test data\ny_pred = model.predict(X_test)\n\n# Calculate the accuracy of the model's predictions\naccuracy = accuracy_score(y_test, y_pred)\n# Calculate the precision of the model's predictions (i.e., the proportion of true positives among all positive predictions)\nprecision = precision_score(y_test, y_pred)\n# Calculate the recall of the model's predictions (i.e., the proportion of true positives among all actual positives)\nrecall = recall_score(y_test, y_pred)\n# Calculate the F1 score of the model's predictions (i.e., the harmonic mean of precision and recall)\nf1 = f1_score(y_test, y_pred)\n\n# Print the accuracy of the model's predictions\nprint(\"Accuracy\", accuracy)\n# Print the precision of the model's predictions\nprint(\"Precision\", precision)\n# Print the recall of the model's predictions\nprint(\"Recall\", recall)\n# Print the F1 score of the model's predictions\nprint(\"F1 Score\", f1)\n# Print a classification report, which includes precision, recall, F1 score, and support for each class\nprint(\"\\nClassification Report\\n\")\nprint(classification_report(y_test, y_pred))\n\n# Calculate the confusion matrix, which describes the performance of the model on a classification problem\ncm = confusion_matrix(y_test, y_pred)\n# Create a ConfusionMatrixDisplay object to visualize the confusion matrix\ndisp = ConfusionMatrixDisplay(confusion_matrix=cm)\n# Plot the confusion matrix\ndisp.plot()\n# Show the plot\nplt.show()\n```"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "text": "**Code Summary:**\n\nThis code creates and trains a machine learning model to classify data into two categories. Here's a step-by-step breakdown:\n\n1. **Data Generation**: The code creates a fake dataset with 1000 samples, each with 10 features, where 6 features are useful for classification and 2 are redundant.\n2. **Data Split**: The dataset is divided into two parts: 80% for training (800 samples) and 20% for testing (200 samples).\n3. **Model Creation**: A **Random Forest Classifier** model is created with 100 decision trees.\n4. **Model Training**: The model is trained on the training data.\n5. **Model Evaluation**: The trained model is used to predict the classification of the test data.\n6. **Performance Metrics**: The code calculates and prints the following metrics to evaluate the model's performance:\n\t* **Accuracy**: How often the model made correct predictions.\n\t* **Precision**: How often the model correctly predicted a positive classification.\n\t* **Recall**: How often the model detected all instances of a positive classification.\n\t* **F1 Score**: A balanced measure of precision and recall.\n7. **Classification Report**: A detailed report is printed, showing the model's performance for each classification category.\n8. **Confusion Matrix**: A table is created to visualize the model's predictions against the actual classifications, and a plot is displayed to help understand the results.\n\nOverall, this code is used to train and evaluate a machine learning model for binary classification, providing insights into its performance and potential areas for improvement."
+        },
+        "pairedItem": {
+          "item": 0,
+          "input": 1
+        }
+      }
+    ],
+    "Aggregate": [
+      {
+        "json": {
+          "text": [
+            "```python\n# Import the numpy library and assign it the alias 'np' for convenience\nimport numpy as np\n# Import the pandas library and assign it the alias 'pd' for convenience\nimport pandas as pd\n# Import the make_classification function from sklearn.datasets to generate synthetic classification data\nfrom sklearn.datasets import make_classification\n# Import the train_test_split function from sklearn.model_selection to split data into training and testing sets\nfrom sklearn.model_selection import train_test_split\n# Import the RandomForestClassifier from sklearn.ensemble to use as a classification model\nfrom sklearn.ensemble import RandomForestClassifier\n# Import various metrics from sklearn.metrics to evaluate the model's performance\nfrom sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report, confusion_matrix, ConfusionMatrixDisplay\n\n# Generate synthetic classification data with 1000 samples, 10 features, 6 informative features, 2 redundant features, and 2 classes\nX, y = make_classification(\n    # Number of samples to generate\n    n_samples=1000,\n    # Number of features to generate\n    n_features=10,\n    # Number of informative features (i.e., features that are useful for classification)\n    n_informative=6,\n    # Number of redundant features (i.e., features that are correlated with the informative features)\n    n_redundant=2,\n    # Number of classes to generate\n    n_classes=2,\n    # Random seed to ensure reproducibility\n    random_state=42\n)\n\n# Split the generated data into training and testing sets, with 20% of the data used for testing\nX_train, X_test, y_train, y_test = train_test_split(\n    # Features to split\n    X, \n    # Target variable to split\n    y, \n    # Proportion of the data to use for testing\n    test_size=0.2, \n    # Random seed to ensure reproducibility\n    random_state=42\n)\n\n# Initialize a RandomForestClassifier model with 100 decision trees and a random seed for reproducibility\nmodel = RandomForestClassifier(\n    # Number of decision trees to combine in the ensemble model\n    n_estimators=100,\n    # Random seed to ensure reproducibility\n    random_state=42\n)\n\n# Train the model on the training data\nmodel.fit(X_train, y_train)\n\n# Use the trained model to predict the target variable for the test data\ny_pred = model.predict(X_test)\n\n# Calculate the accuracy of the model's predictions\naccuracy = accuracy_score(y_test, y_pred)\n# Calculate the precision of the model's predictions (i.e., the proportion of true positives among all positive predictions)\nprecision = precision_score(y_test, y_pred)\n# Calculate the recall of the model's predictions (i.e., the proportion of true positives among all actual positives)\nrecall = recall_score(y_test, y_pred)\n# Calculate the F1 score of the model's predictions (i.e., the harmonic mean of precision and recall)\nf1 = f1_score(y_test, y_pred)\n\n# Print the accuracy of the model's predictions\nprint(\"Accuracy\", accuracy)\n# Print the precision of the model's predictions\nprint(\"Precision\", precision)\n# Print the recall of the model's predictions\nprint(\"Recall\", recall)\n# Print the F1 score of the model's predictions\nprint(\"F1 Score\", f1)\n# Print a classification report, which includes precision, recall, F1 score, and support for each class\nprint(\"\\nClassification Report\\n\")\nprint(classification_report(y_test, y_pred))\n\n# Calculate the confusion matrix, which describes the performance of the model on a classification problem\ncm = confusion_matrix(y_test, y_pred)\n# Create a ConfusionMatrixDisplay object to visualize the confusion matrix\ndisp = ConfusionMatrixDisplay(confusion_matrix=cm)\n# Plot the confusion matrix\ndisp.plot()\n# Show the plot\nplt.show()\n```",
+            "**Code Summary:**\n\nThis code creates and trains a machine learning model to classify data into two categories. Here's a step-by-step breakdown:\n\n1. **Data Generation**: The code creates a fake dataset with 1000 samples, each with 10 features, where 6 features are useful for classification and 2 are redundant.\n2. **Data Split**: The dataset is divided into two parts: 80% for training (800 samples) and 20% for testing (200 samples).\n3. **Model Creation**: A **Random Forest Classifier** model is created with 100 decision trees.\n4. **Model Training**: The model is trained on the training data.\n5. **Model Evaluation**: The trained model is used to predict the classification of the test data.\n6. **Performance Metrics**: The code calculates and prints the following metrics to evaluate the model's performance:\n\t* **Accuracy**: How often the model made correct predictions.\n\t* **Precision**: How often the model correctly predicted a positive classification.\n\t* **Recall**: How often the model detected all instances of a positive classification.\n\t* **F1 Score**: A balanced measure of precision and recall.\n7. **Classification Report**: A detailed report is printed, showing the model's performance for each classification category.\n8. **Confusion Matrix**: A table is created to visualize the model's predictions against the actual classifications, and a plot is displayed to help understand the results.\n\nOverall, this code is used to train and evaluate a machine learning model for binary classification, providing insights into its performance and potential areas for improvement."
+          ]
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          },
+          {
+            "item": 1
+          }
+        ]
+      }
+    ]
+  },
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Comments Addition",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code Summarizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Comments Addition",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Code Summarizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comments Addition": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Summarizer": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1
+  },
+  "versionId": "a2058969-047b-43d0-92a7-27acd6468965",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "41fe30c6f109bb80598c535e863fdc2ce815f6113d777d1e6c77ee8eeb6cf7f6"
+  },
+  "id": "WNTIdKteB8yvANf3",
+  "tags": []
+}
