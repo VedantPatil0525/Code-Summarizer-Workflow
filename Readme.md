@@ -68,6 +68,31 @@ Converts the combined message into:
 - Sends formatted result back via Gmail
 - Subject: Code Summary and Comments
 
+## 📸 Screenshots
+
+### 🔹 Workflow Architecture (n8n Nodes)
+
+![Workflow Architecture](Screenshots/workflow.png)
+
+This shows the complete n8n workflow including:
+- Gmail Trigger
+- Parallel LLM processing
+- Merge & Aggregate
+- HTML formatting
+- Email output
+
+### 🔹 Code with AI-Generated Comments
+
+![Code Comments](Screenshots/code-comments-snap.png)
+
+The LLM automatically adds detailed inline comments without modifying the original code logic.
+
+### 🔹 AI-Generated Code Summary
+
+![Code Summary](Screenshots/code-summary-snap.png)
+
+The workflow generates a clean and simple explanation of what the code does, covering all important details.
+
 ## 🧠 LLM Model Used
 
 ```text 
